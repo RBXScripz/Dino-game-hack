@@ -1,0 +1,150 @@
+// Chrome Dino Game Enhancement Script
+// For educational purposes - exploring browser game mechanics
+
+(function() {
+    // ASCII Art Headers
+    console.log(`
+%c██████╗ ██████╗ ██╗  ██╗███████╗ ██████╗██████╗ ██╗██████╗ ███████╗
+%c██╔══██╗██╔══██╗╚██╗██╔╝██╔════╝██╔════╝██╔══██╗██║██╔══██╗╚══███╔╝
+%c██████╔╝██████╔╝ ╚███╔╝ ███████╗██║     ██████╔╝██║██████╔╝  ███╔╝ 
+%c██╔══██╗██╔══██╗ ██╔██╗ ╚════██║██║     ██╔══██╗██║██╔═══╝  ███╔╝  
+%c██║  ██║██████╔╝██╔╝ ██╗███████║╚██████╗██║  ██║██║██║     ███████╗
+%c╚═╝  ╚═╝╚═════╝ ╚═╝  ╚═╝╚══════╝ ╚═════╝╚═╝  ╚═╝╚═╝╚═╝     ╚══════╝`,
+        'color: #4CAF50; font-weight: bold',
+        'color: #4CAF50; font-weight: bold',
+        'color: #4CAF50; font-weight: bold',
+        'color: #4CAF50; font-weight: bold',
+        'color: #4CAF50; font-weight: bold',
+        'color: #4CAF50; font-weight: bold'
+    );
+    
+    console.log(`
+%c███████╗███╗   ██╗     ██╗ ██████╗ ██╗   ██╗██╗
+%c██╔════╝████╗  ██║     ██║██╔═══██╗╚██╗ ██╔╝██║
+%c█████╗  ██╔██╗ ██║     ██║██║   ██║ ╚████╔╝ ██║
+%c██╔══╝  ██║╚██╗██║██   ██║██║   ██║  ╚██╔╝  ╚═╝
+%c███████╗██║ ╚████║╚█████╔╝╚██████╔╝   ██║   ██╗
+%c╚══════╝╚═╝  ╚═══╝ ╚════╝  ╚═════╝    ╚═╝   ╚═╝`,
+        'color: #FFC107; font-weight: bold',
+        'color: #FFC107; font-weight: bold',
+        'color: #FFC107; font-weight: bold',
+        'color: #FFC107; font-weight: bold',
+        'color: #FFC107; font-weight: bold',
+        'color: #FFC107; font-weight: bold'
+    );
+
+    // Configuration
+    const CONFIG = {
+        speed: 1000,           // Game speed multiplier
+        jumpVelocity: 15,      // Jump height (default is ~10)
+        gravity: 0.6,          // Gravity (default is ~0.6)
+        invincibility: true    // Enable invincibility
+    };
+
+    // Check if game exists
+    if (typeof Runner === 'undefined') {
+        console.error('❌ Chrome Dino Game not found! Make sure you\'re on chrome://dino or offline page.');
+        return;
+    }
+
+    // Store original game over function
+    const originalGameOver = Runner.prototype.gameOver;
+
+    // Enable invincibility
+    if (CONFIG.invincibility) {
+        Runner.prototype.gameOver = function() {
+            // Do nothing - prevents game over
+            return;
+        };
+        
+        // Alternative method - make collision detection always return false
+        if (Runner.instance_) {
+            Runner.instance_.collision = function() {
+                return false;
+            };
+        }
+    }
+
+    // Set game speed
+    if (Runner.instance_) {
+        Runner.instance_.setSpeed(CONFIG.speed);
+        
+        // Modify jump parameters
+        if (Runner.instance_.tRex) {
+            Runner.instance_.tRex.setJumpVelocity(CONFIG.jumpVelocity);
+            Runner.instance_.tRex.config.GRAVITY = CONFIG.gravity;
+            
+            // Additional jump boost
+            Runner.instance_.tRex.config.INIITAL_JUMP_VELOCITY = CONFIG.jumpVelocity;
+            Runner.instance_.tRex.config.DROP_VELOCITY = -5;
+        }
+    }
+
+    // Auto-start game if not running
+    if (Runner.instance_ && !Runner.instance_.playing) {
+        Runner.instance_.play();
+    }
+
+    // Success message with styling
+    console.log(
+        '%c✅ RBXScripz: Cheats applied successfully!',
+        'color: #4CAF50; font-size: 16px; font-weight: bold; background: #1a1a1a; padding: 10px; border-radius: 5px;'
+    );
+    
+    console.log(
+        `%c📊 Settings: Speed=${CONFIG.speed} | Invincibility=${CONFIG.invincibility ? 'ON' : 'OFF'} | Jump Height=${CONFIG.jumpVelocity}`,
+        'color: #03A9F4; font-size: 14px; font-weight: bold;'
+    );
+
+    // Additional helper functions
+    window.dinoCheat = {
+        // Toggle invincibility
+        toggleInvincibility: function() {
+            if (Runner.prototype.gameOver === originalGameOver) {
+                Runner.prototype.gameOver = function() { return; };
+                console.log('%c🛡️ Invincibility ON', 'color: #4CAF50; font-weight: bold;');
+            } else {
+                Runner.prototype.gameOver = originalGameOver;
+                console.log('%c💀 Invincibility OFF', 'color: #f44336; font-weight: bold;');
+            }
+        },
+        
+        // Set custom speed
+        setSpeed: function(speed) {
+            if (Runner.instance_) {
+                Runner.instance_.setSpeed(speed);
+                console.log(`%c⚡ Speed set to ${speed}`, 'color: #FFC107; font-weight: bold;');
+            }
+        },
+        
+        // Set jump height
+        setJump: function(jumpHeight) {
+            if (Runner.instance_ && Runner.instance_.tRex) {
+                Runner.instance_.tRex.setJumpVelocity(jumpHeight);
+                console.log(`%c🦘 Jump height set to ${jumpHeight}`, 'color: #2196F3; font-weight: bold;');
+            }
+        },
+        
+        // Reset to defaults
+        reset: function() {
+            Runner.prototype.gameOver = originalGameOver;
+            if (Runner.instance_) {
+                Runner.instance_.setSpeed(13);
+                if (Runner.instance_.tRex) {
+                    Runner.instance_.tRex.setJumpVelocity(10);
+                }
+            }
+            console.log('%c🔄 Game reset to defaults', 'color: #9C27B0; font-weight: bold;');
+        }
+    };
+
+    console.log(
+        '%c💡 Tip: Use window.dinoCheat for more controls:\n' +
+        '   • dinoCheat.setSpeed(500) - Change speed\n' +
+        '   • dinoCheat.setJump(20) - Change jump height\n' +
+        '   • dinoCheat.toggleInvincibility() - Toggle god mode\n' +
+        '   • dinoCheat.reset() - Reset to normal',
+        'color: #FF9800; font-size: 12px;'
+    );
+
+})();
